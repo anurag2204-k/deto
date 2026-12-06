@@ -69,6 +69,7 @@ import {
   BookMarked,
   ExternalLink,
   Dumbbell,
+  FilePlus2,
 } from 'lucide-react';
 
 function getLocalDateString(): string {
@@ -229,6 +230,17 @@ export default function DetoApp() {
       setLoginOpen(true);
     }
   }, [isOwner]);
+
+  const handleAddNoteClick = useCallback(() => {
+    if (isOwner) {
+      router.push('/topics/new');
+    } else {
+      setPendingRedirect('/topics/new');
+      setLoginNotice('Please log in to add a new note.');
+      setToastMessage('Please log in');
+      setLoginOpen(true);
+    }
+  }, [isOwner, router]);
 
   const handleConfirmDelete = async () => {
     if (!deleteTopicTarget) return;
@@ -600,6 +612,20 @@ export default function DetoApp() {
 
             <button
               type="button"
+              onClick={handleAddNoteClick}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shrink-0 shadow-xs shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                  <FilePlus2 className="w-2.5 h-2.5" />
+                </div>
+                <span>Add Note</span>
+              </div>
+              <Plus className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
+            </button>
+
+            <button
+              type="button"
               onClick={handleNotesLibraryClick}
               className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 group"
             >
@@ -727,6 +753,7 @@ export default function DetoApp() {
                 dueTopicsCount={dueTopics.length}
                 pendingTasksCount={pendingTasksCount}
                 pendingTodosCount={pendingTodosCount}
+                onAddNoteClick={handleAddNoteClick}
                 onNotesLibraryClick={handleNotesLibraryClick}
               />
             </div>

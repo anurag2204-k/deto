@@ -29,6 +29,8 @@ import {
   BookMarked,
   ExternalLink,
   Dumbbell,
+  FilePlus2,
+  Plus,
 } from 'lucide-react';
 
 interface BurgerMenuProps {
@@ -42,6 +44,7 @@ interface BurgerMenuProps {
   dueTopicsCount: number;
   pendingTasksCount: number;
   pendingTodosCount?: number;
+  onAddNoteClick?: () => void;
   onNotesLibraryClick?: () => void;
 }
 
@@ -56,6 +59,7 @@ export function BurgerMenu({
   dueTopicsCount,
   pendingTasksCount,
   pendingTodosCount = 0,
+  onAddNoteClick,
   onNotesLibraryClick,
 }: BurgerMenuProps) {
   const [open, setOpen] = useState(false);
@@ -320,6 +324,27 @@ export function BurgerMenu({
               <Badge variant="outline" className="text-[9px] py-0 px-1 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/30 font-medium">
                 AI
               </Badge>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                if (onAddNoteClick) {
+                  onAddNoteClick();
+                } else {
+                  router.push('/topics/new');
+                }
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 group"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-4 h-4 rounded-md bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shrink-0 shadow-xs shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                  <FilePlus2 className="w-2.5 h-2.5" />
+                </div>
+                <span>Add Note</span>
+              </div>
+              <Plus className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
             </button>
 
             <button
