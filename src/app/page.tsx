@@ -31,6 +31,7 @@ import {
   RingFrequency,
   TodoFolder,
   TodoItem,
+  LightweightNote,
 } from '@/lib/types';
 import {
   getMe,
@@ -52,6 +53,7 @@ import {
   createTodoItem,
   updateTodoItem,
   deleteTodoItem,
+  getNotes,
   ApiError,
 } from '@/lib/api';
 import {
@@ -70,6 +72,7 @@ import {
   ExternalLink,
   Dumbbell,
   FilePlus2,
+  FileText,
 } from 'lucide-react';
 
 function getLocalDateString(): string {
@@ -92,6 +95,7 @@ export default function DetoApp() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [todoFolders, setTodoFolders] = useState<TodoFolder[]>([]);
   const [todoItems, setTodoItems] = useState<TodoItem[]>([]);
+  const [notesList, setNotesList] = useState<LightweightNote[]>([]);
   const [activityMap, setActivityMap] = useState<ActivityMap>({});
 
   const [loadingQueue, setLoadingQueue] = useState(true);
@@ -197,13 +201,23 @@ export default function DetoApp() {
     }
   }, []);
 
+  const fetchNotes = useCallback(async () => {
+    try {
+      const list = await getNotes();
+      setNotesList(list);
+    } catch (err) {
+      console.error('Failed to load notes', err);
+    }
+  }, []);
+
   useEffect(() => {
     checkAuth();
     fetchQueue();
     fetchTasks();
     fetchTodos();
     fetchActivity();
-  }, [checkAuth, fetchQueue, fetchTasks, fetchTodos, fetchActivity]);
+    fetchNotes();
+  }, [checkAuth, fetchQueue, fetchTasks, fetchTodos, fetchActivity, fetchNotes]);
 
   useEffect(() => {
     if (today) {
@@ -233,9 +247,9 @@ export default function DetoApp() {
 
   const handleAddNoteClick = useCallback(() => {
     if (isOwner) {
-      router.push('/topics/new');
+      router.push('/notes/new');
     } else {
-      setPendingRedirect('/topics/new');
+      setPendingRedirect('/notes/new');
       setLoginNotice('Please log in to add a new note.');
       setToastMessage('Please log in');
       setLoginOpen(true);
@@ -487,7 +501,7 @@ export default function DetoApp() {
     <div className="min-h-screen flex bg-slate-50 dark:bg-[#090a10] text-slate-900 dark:text-[#f8fafc] transition-colors duration-200">
       {/* DESKTOP SIDEBAR NAVIGATION - Visible on desktop (lg: 1024px+); hidden on tablets (iPad Mini 768px) & mobile */}
       <aside className="hidden lg:flex flex-col justify-between w-64 h-screen sticky top-0 border-r border-slate-200/80 dark:border-white/5 bg-white/80 dark:bg-[#090a10]/80 backdrop-blur-xl p-6 shrink-0 z-20 transition-colors">
-        <div>
+        <div className="flex-1 overflow-y-auto min-h-0 pr-1 -mr-1">
           {/* Brand Logo & Title */}
           <div className="flex items-center gap-3 mb-10">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500/15 via-emerald-500/10 to-amber-500/15 dark:from-indigo-500/20 dark:via-emerald-500/10 dark:to-amber-500/20 border border-slate-200 dark:border-white/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-lg shadow-sm">
@@ -645,6 +659,44 @@ export default function DetoApp() {
               <span>About</span>
             </button>
           </nav>
+
+          {/* Standalone Notes Headings Section */}
+          <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/5">
+            <div className="flex items-center justify-between px-3.5 mb-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                Notes ({notesList.length})
+              </span>
+              <button
+                type="button"
+                onClick={handleAddNoteClick}
+                className="p-1 rounded-md text-slate-400 hover:text-indigo-600 dark:text-zinc-500 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+                title="Add Note"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {notesList.length === 0 ? (
+              <p className="px-3.5 text-[11px] text-slate-400 dark:text-zinc-600 italic">
+                No notes yet
+              </p>
+            ) : (
+              <div className="space-y-0.5 max-h-56 overflow-y-auto pr-1">
+                {notesList.map((note) => (
+                  <button
+                    key={note._id}
+                    type="button"
+                    onClick={() => router.push(`/notes/${note._id}`)}
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 transition-all text-left group"
+                    title={note.title}
+                  >
+                    <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 shrink-0 transition-colors" />
+                    <span className="truncate">{note.title}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Sidebar Footer - Theme Toggle + App Info pinned at bottom */}
@@ -753,6 +805,7 @@ export default function DetoApp() {
                 dueTopicsCount={dueTopics.length}
                 pendingTasksCount={pendingTasksCount}
                 pendingTodosCount={pendingTodosCount}
+                notesList={notesList}
                 onAddNoteClick={handleAddNoteClick}
                 onNotesLibraryClick={handleNotesLibraryClick}
               />
@@ -1040,6 +1093,7 @@ export default function DetoApp() {
           fetchTasks();
           fetchTodos();
           fetchActivity();
+          fetchNotes();
           if (pendingRedirect) {
             const redirectUrl = pendingRedirect;
             setPendingRedirect(null);

@@ -353,5 +353,48 @@ export function serializeGymLog(doc: GymLogDoc): GymLog {
   };
 }
 
+export interface NoteDoc {
+  _id: ObjectId;
+  title: string;
+  content?: string;
+  links?: TopicLink[];
+  files?: TopicFileDoc[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Note {
+  _id: string;
+  title: string;
+  content?: string;
+  links: TopicLink[];
+  files: TopicFile[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LightweightNote {
+  _id: string;
+  title: string;
+  updatedAt: string;
+}
+
+export function serializeNote(doc: NoteDoc): Note {
+  return {
+    _id: doc._id.toString(),
+    title: doc.title,
+    content: doc.content,
+    links: doc.links || [],
+    files: (doc.files || []).map((f) => ({
+      fileId: f.fileId.toString(),
+      name: f.name,
+      type: f.type,
+      size: f.size,
+    })),
+    createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : String(doc.createdAt),
+    updatedAt: doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : String(doc.updatedAt),
+  };
+}
+
 
 

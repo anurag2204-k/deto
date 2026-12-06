@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTheme } from '@/components/ThemeProvider';
+import { LightweightNote } from '@/lib/types';
 import {
   Menu,
   Sun,
@@ -30,6 +31,7 @@ import {
   ExternalLink,
   Dumbbell,
   FilePlus2,
+  FileText,
   Plus,
 } from 'lucide-react';
 
@@ -44,6 +46,7 @@ interface BurgerMenuProps {
   dueTopicsCount: number;
   pendingTasksCount: number;
   pendingTodosCount?: number;
+  notesList?: LightweightNote[];
   onAddNoteClick?: () => void;
   onNotesLibraryClick?: () => void;
 }
@@ -59,6 +62,7 @@ export function BurgerMenu({
   dueTopicsCount,
   pendingTasksCount,
   pendingTodosCount = 0,
+  notesList = [],
   onAddNoteClick,
   onNotesLibraryClick,
 }: BurgerMenuProps) {
@@ -85,7 +89,7 @@ export function BurgerMenu({
         side="right"
         className="w-[84vw] sm:w-[360px] bg-white dark:bg-[#0f111a] border-l border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white p-5 flex flex-col justify-between shadow-2xl z-50"
       >
-        <div className="space-y-6">
+        <div className="space-y-6 flex-1 overflow-y-auto min-h-0 pr-1 -mr-1">
           {/* Header */}
           <SheetHeader className="p-0 border-b border-slate-200/80 dark:border-white/5 pb-4">
             <div className="flex items-center gap-2.5">
@@ -333,7 +337,7 @@ export function BurgerMenu({
                 if (onAddNoteClick) {
                   onAddNoteClick();
                 } else {
-                  router.push('/topics/new');
+                  router.push('/notes/new');
                 }
               }}
               className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 group"
@@ -377,6 +381,54 @@ export function BurgerMenu({
               <Info className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
               <span>About Deto</span>
             </button>
+          </div>
+
+          {/* Standalone Notes Headings Section */}
+          <div className="pt-3 border-t border-slate-200/80 dark:border-white/5">
+            <div className="flex items-center justify-between px-3 mb-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                Notes ({notesList.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  if (onAddNoteClick) {
+                    onAddNoteClick();
+                  } else {
+                    router.push('/notes/new');
+                  }
+                }}
+                className="p-1 rounded-md text-slate-400 hover:text-indigo-600 dark:text-zinc-500 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+                title="Add Note"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {notesList.length === 0 ? (
+              <p className="px-3 text-[11px] text-slate-400 dark:text-zinc-600 italic">
+                No notes yet
+              </p>
+            ) : (
+              <div className="space-y-0.5 max-h-48 overflow-y-auto pr-1">
+                {notesList.map((note) => (
+                  <button
+                    key={note._id}
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      router.push(`/notes/${note._id}`);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 transition-all text-left group"
+                    title={note.title}
+                  >
+                    <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 shrink-0 transition-colors" />
+                    <span className="truncate">{note.title}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

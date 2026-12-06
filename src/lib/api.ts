@@ -1,4 +1,4 @@
-import { ActivityMap, LightweightTopic, RingFrequency, RingSettings, Topic, TopicFile, TopicQueueItem, Task, TodoFolder, TodoItem, GymLog, GymSet } from './types';
+import { ActivityMap, LightweightTopic, RingFrequency, RingSettings, Topic, TopicFile, TopicLink, TopicQueueItem, Task, TodoFolder, TodoItem, GymLog, GymSet, Note, LightweightNote } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -368,6 +368,49 @@ export async function updateGymLog(
 
 export async function deleteGymLog(id: string): Promise<{ success: boolean; deletedId: string }> {
   return request<{ success: boolean; deletedId: string }>(`/api/gym/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function getNotes(): Promise<LightweightNote[]> {
+  return request<LightweightNote[]>('/api/notes');
+}
+
+export async function getNote(id: string): Promise<Note> {
+  return request<Note>(`/api/notes/${id}`);
+}
+
+export async function createNote(data: {
+  title: string;
+  content?: string;
+  links?: TopicLink[];
+  files?: TopicFile[];
+}): Promise<Note> {
+  return request<Note>('/api/notes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateNote(
+  id: string,
+  data: {
+    title?: string;
+    content?: string;
+    links?: TopicLink[];
+    files?: TopicFile[];
+  }
+): Promise<Note> {
+  return request<Note>(`/api/notes/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteNote(id: string): Promise<void> {
+  await request<{ success: boolean }>(`/api/notes/${id}`, {
     method: 'DELETE',
   });
 }

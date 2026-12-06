@@ -49,9 +49,11 @@ async function ensureIndexes(db: Db): Promise<void> {
   if (global._mongoIndexesCreated) return;
 
   const topics = db.collection('topics');
+  const notes = db.collection('notes');
   await Promise.all([
     topics.createIndex({ queuePos: 1 }),
     topics.createIndex({ 'revision.nextDueAt': 1 }),
+    notes.createIndex({ updatedAt: -1 }),
   ]);
 
   global._mongoIndexesCreated = true;

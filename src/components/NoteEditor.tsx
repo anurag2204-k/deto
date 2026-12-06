@@ -15,7 +15,7 @@ import {
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { SlashMentionMenu, CommandOption, getAvailableSlashCommands } from '@/components/SlashMentionMenu';
 import { ThemeToggle } from './ThemeToggle';
-import { Topic, TopicFile, TopicLink, RingColor, RingFrequency, RingSettings, ALLOWED_MIME, MAX_FILE_BYTES } from '@/lib/types';
+import { Topic, Note, TopicFile, TopicLink, RingColor, RingFrequency, RingSettings, ALLOWED_MIME, MAX_FILE_BYTES } from '@/lib/types';
 import { RING_COLORS } from '@/lib/logic';
 import { uploadFile, deleteFile } from '@/lib/api';
 import {
@@ -49,7 +49,9 @@ import {
 } from 'lucide-react';
 
 interface NoteEditorProps {
+  mode?: 'topic' | 'note';
   initialTopic?: Topic | null;
+  initialNote?: Note | null;
   isEditing?: boolean;
   onSave: (data: {
     title: string;
@@ -147,19 +149,22 @@ function getCaretCoordinates(element: HTMLTextAreaElement, position: number) {
 }
 
 export function NoteEditor({
+  mode = 'topic',
   initialTopic,
+  initialNote,
   isEditing: isEditingProp,
   onSave,
   onCancel,
   onDelete,
 }: NoteEditorProps) {
-  const isEditing = isEditingProp ?? !!initialTopic;
+  const isNoteMode = mode === 'note';
+  const isEditing = isEditingProp ?? Boolean(initialTopic || initialNote);
 
-  const [title, setTitle] = useState(initialTopic?.title || '');
+  const [title, setTitle] = useState(initialNote?.title || initialTopic?.title || '');
   const [studiedOn, setStudiedOn] = useState(initialTopic?.studiedOn || '');
-  const [notes, setNotes] = useState(initialTopic?.notes || '');
-  const [links, setLinks] = useState<TopicLink[]>(initialTopic?.links || []);
-  const [files, setFiles] = useState<TopicFile[]>(initialTopic?.files || []);
+  const [notes, setNotes] = useState(initialNote?.content || initialTopic?.notes || '');
+  const [links, setLinks] = useState<TopicLink[]>(initialNote?.links || initialTopic?.links || []);
+  const [files, setFiles] = useState<TopicFile[]>(initialNote?.files || initialTopic?.files || []);
 
   const [editorMode, setEditorMode] = useState<'split' | 'write' | 'preview'>('split');
   const [newUrl, setNewUrl] = useState('');
@@ -566,7 +571,7 @@ export function NoteEditor({
 
   const handleSave = useCallback(async () => {
     if (!title.trim()) {
-      setError('Please provide a topic title');
+      setError(isNoteMode ? 'Please provide a note title' : 'Please provide a topic title');
       return;
     }
     setError(null);
@@ -607,7 +612,7 @@ export function NoteEditor({
     } finally {
       setSaving(false);
     }
-  }, [title, studiedOn, notes, links, files, ringActive, ringFrequency, ringColor, initialTopic, onSave]);
+  }, [title, studiedOn, notes, links, files, ringActive, ringFrequency, ringColor, initialTopic, onSave, isNoteMode]);
 
   // Global keyboard shortcuts: Cmd+S / Ctrl+S or Cmd+Enter / Ctrl+Enter to save anywhere
   useEffect(() => {
@@ -662,7 +667,13 @@ export function NoteEditor({
             <span className="text-slate-300 dark:text-zinc-600">/</span>
 
             <span className="text-xs font-medium text-slate-600 dark:text-zinc-400">
-              {isEditing ? 'Editing Task' : 'Create New Topic'}
+              {isNoteMode
+                ? isEditing
+                  ? 'Editing Note'
+                  : 'Create New Note'
+                : isEditing
+                  ? 'Editing Task'
+                  : 'Create New Topic'}
             </span>
 
             {savedNotice && (
@@ -740,7 +751,7 @@ export function NoteEditor({
               title="Save changes (Enter in title, or Ctrl+Enter anywhere)"
             >
               <Save className="w-3.5 h-3.5" />
-              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Topic'}
+              {saving ? 'Saving...' : isEditing ? 'Save Changes' : isNoteMode ? 'Save Note' : 'Create Topic'}
             </Button>
           </div>
         </div>
@@ -770,11 +781,16 @@ export function NoteEditor({
                 }
               }
             }}
-            placeholder="Topic title (e.g. Distributed Consensus in Raft, Gym Workout, React Hooks...)"
+            placeholder={
+              isNoteMode
+                ? 'Note title (e.g. Meeting Notes, Architecture Ideas, Quick Snippets...)'
+                : 'Topic title (e.g. Distributed Consensus in Raft, Gym Workout, React Hooks...)'
+            }
             className="text-2xl sm:text-3xl font-bold bg-transparent border-none text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-none focus:ring-0 w-full"
             autoFocus
           />
 
+          {!isNoteMode && (
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
@@ -841,6 +857,7 @@ export function NoteEditor({
               )}
             </div>
           </div>
+          )}
         </div>
 
         {/* Markdown Toolbar - Smooth horizontal touch scroll on mobile */}
