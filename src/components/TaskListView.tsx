@@ -165,8 +165,8 @@ export function TaskListView({
                 key={task._id}
                 className="rounded-2xl border p-4 sm:p-6 transition-all duration-200 bg-white dark:bg-zinc-950/80 border-slate-200/80 dark:border-white/10 shadow-xs dark:shadow-none space-y-4"
                 style={{
-                  borderColor: stats.isThisWeekAchieved ? colorDef.border : undefined,
-                  boxShadow: stats.isThisWeekAchieved
+                  borderColor: !stats.isThisWeekAchieved ? colorDef.border : undefined,
+                  boxShadow: !stats.isThisWeekAchieved
                     ? `0 0 20px ${colorDef.glow}`
                     : undefined,
                 }}
